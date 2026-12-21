@@ -58,6 +58,7 @@ export interface DesigncenterToolResult {
 export type DesigncenterErrorCode =
   | 'INVALID_ARGUMENT'
   | 'INVALID_RESULT'
+  | 'TOOL_DISABLED'
   | 'UPSTREAM_ERROR'
 
 export declare class DesigncenterError extends Error {
@@ -68,7 +69,9 @@ export declare class DesigncenterError extends Error {
 export interface DesigncenterService {
   readonly apiVersion: 1
   status(): DesigncenterStatus
+  /** Only tools enabled by the plugin's per-tool configuration. */
   listTools(scope?: object): readonly DesigncenterToolInfo[]
+  /** Calls an enabled official tool; disabled tools reject with TOOL_DISABLED. */
   callTool(
     name: string,
     args?: Record<string, unknown>,

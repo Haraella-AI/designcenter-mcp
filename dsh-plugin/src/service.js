@@ -6,6 +6,7 @@
 import { randomUUID } from 'node:crypto'
 import { API_VERSION, SERVER_NAME, TOOL_PREFIX } from './constants.js'
 import { DesigncenterError } from './errors.js'
+import { DEFAULT_TOOL_SWITCHES, isToolEnabled as isEnabledByDefault } from './tool-config.js'
 
 function summarizeStatus(view) {
   if (!view) {
@@ -50,8 +51,13 @@ function registeredName(name) {
  * Create the immutable object exposed as ctx.designcenter.
  *
  * @param {object} ctx Host context carrying mcpManager and tools services.
+ * @param {{ isToolEnabled?: (rawName: string) => boolean }} [options]
  */
-export function createDesigncenterService(ctx) {
+export function createDesigncenterService(ctx, options = {}) {
+  const enabled = typeof options.isToolEnabled === 'function'
+    ? options.isToolEnabled
+    : rawName => isEnabledByDefault(rawName, DEFAULT_TOOL_SWITCHES)
+
   return Object.freeze({
     apiVersion: API_VERSION,
 
@@ -65,13 +71,14 @@ export function createDesigncenterService(ctx) {
     },
 
     /**
-     * List official tools currently visible in the DSH tool registry.
+     * List enabled official tools currently visible in the DSH tool registry.
      *
      * @param {object} [scope] Optional DSH viewing scope, normally an Agent.
      */
     listTools(scope) {
       return ctx.tools.getAll(scope)
         .filter(tool => tool.name.startsWith(TOOL_PREFIX))
+        .filter(tool => enabled(tool.name.slice(TOOL_PREFIX.length)))
         .map(tool => ({
           name: tool.name.slice(TOOL_PREFIX.length),
           registeredName: tool.name,
@@ -91,6 +98,13 @@ export function createDesigncenterService(ctx) {
      */
     async callTool(name, args = {}, options = {}) {
       const fullName = registeredName(name)
+      const rawName = fullName.slice(TOOL_PREFIX.length)
+      if (!enabled(rawName)) {
+        throw new DesigncenterError(
+          `Designcenter tool "${rawName}" is disabled by the plugin configuration.`,
+          'TOOL_DISABLED',
+        )
+      }
       if (args === null || typeof args !== 'object' || Array.isArray(args)) {
         throw new DesigncenterError('Tool arguments must be a JSON object.', 'INVALID_ARGUMENT')
       }

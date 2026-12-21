@@ -57,6 +57,11 @@ test('service is immutable and lists only official Designcenter tools', () => {
         return [
           { name: 'pwsh', description: 'unrelated', parameters: {} },
           {
+            name: `${TOOL_PREFIX}explore-model-structure`,
+            description: 'Disabled failed tool.',
+            parameters: { type: 'object', properties: {} },
+          },
+          {
             name: `${TOOL_PREFIX}dcopen-list-namespaces`,
             description: 'List namespaces.',
             parameters: { type: 'object', properties: {} },
@@ -151,6 +156,44 @@ test('callTool rejects malformed names and arguments before dispatch', async () 
   cyclic.self = cyclic
   await assert.rejects(service.callTool('dc_connection_status', cyclic), { code: 'INVALID_ARGUMENT' })
   assert.equal(dispatched, false)
+})
+
+test('callTool rejects a configured-off tool before dispatching to DSH', async () => {
+  let dispatched = false
+  const service = createDesigncenterService({
+    tools: { async execute() { dispatched = true } },
+  })
+  await assert.rejects(
+    service.callTool('explore-model-structure', {}),
+    error => error instanceof DesigncenterError
+      && error.code === 'TOOL_DISABLED'
+      && error.message.includes('explore-model-structure'),
+  )
+  await assert.rejects(service.callTool(`${TOOL_PREFIX}dcopen-run-snippet-tool`), { code: 'TOOL_DISABLED' })
+  assert.equal(dispatched, false)
+})
+
+test('custom switch resolver controls both listing and invocation', async () => {
+  const toolName = `${TOOL_PREFIX}explore-model-structure`
+  let dispatched = false
+  const service = createDesigncenterService({
+    tools: {
+      getAll: () => [
+        { name: toolName, description: 'enabled explicitly', parameters: {} },
+        { name: `${TOOL_PREFIX}dcopen-class-info`, description: 'disabled explicitly', parameters: {} },
+      ],
+      async execute(input) {
+        dispatched = true
+        return {
+          results: [{ callId: input.calls[0].id, result: { isError: false, value: { content: [] }, content: [] } }],
+        }
+      },
+    },
+  }, { isToolEnabled: name => name === 'explore-model-structure' })
+  assert.deepEqual(service.listTools().map(tool => tool.name), ['explore-model-structure'])
+  await service.callTool('explore-model-structure')
+  assert.equal(dispatched, true)
+  await assert.rejects(service.callTool('dcopen-class-info'), { code: 'TOOL_DISABLED' })
 })
 
 test('upstream tool failures become structured DesigncenterError values', async () => {

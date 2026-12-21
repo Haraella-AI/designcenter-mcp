@@ -2,7 +2,7 @@
 export class DesigncenterError extends Error {
   /**
    * @param {string} message
-   * @param {'INVALID_ARGUMENT' | 'INVALID_RESULT' | 'UPSTREAM_ERROR'} code
+   * @param {'INVALID_ARGUMENT' | 'INVALID_RESULT' | 'TOOL_DISABLED' | 'UPSTREAM_ERROR'} code
    * @param {{ cause?: unknown }} [options]
    */
   constructor(message, code, options) {

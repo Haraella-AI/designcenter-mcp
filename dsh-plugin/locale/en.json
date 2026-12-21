@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Designcenter MCP",
-    "description": "Registers the official Designcenter MCP server as a DSH plugin, preserves its mcp__designcenter__* tools, and exposes ctx.designcenter for building native tools.",
+    "description": "Registers the official Designcenter MCP server as a DSH plugin, adds per-tool switches with failed tools disabled by default, and exposes ctx.designcenter for building native tools.",
     "detail": "docs/DETAIL.md"
   }
 }

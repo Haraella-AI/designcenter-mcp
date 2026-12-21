@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Designcenter MCP",
-    "description": "将官方 Designcenter MCP 登记为 DSH 插件，保留 mcp__designcenter__* 工具，并通过 ctx.designcenter 暴露供自研工具调用的公共接口。",
+    "description": "将官方 Designcenter MCP 登记为 DSH 插件，逐项开关官方工具并默认停用故障工具，同时通过 ctx.designcenter 暴露自研工具接口。",
     "detail": "docs/DETAIL.md"
   }
 }

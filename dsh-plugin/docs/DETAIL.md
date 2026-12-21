@@ -20,8 +20,18 @@ DSH Host bundle。连接仍由 DSH 的 MCP 管理器负责，官方工具名保�
   - `status()`：连接状态、是否可用及工具数量；
   - `listTools()`：列出当前可见的官方工具及其输入结构；
   - `callTool()`：通过 DSH 的公开工具执行管道调用官方工具。
+- 插件配置页为 13 个官方工具各提供一个独立开关，保存后即时生效。当前默认停用
+  `explore-model-structure`、`read-model-data`、`dcopen-run-snippet-tool` 和
+  `dcopen-run-journal-tool`；其余 9 个启用。未列入目录的未来工具默认关闭。
 - 不自行创建第二条 MCP 连接，不复制官方工具实现，也不直接执行
   `DcMcpServer.exe`。
+
+## 工具开关的约束
+
+停用工具不会出现在模型的工具声明中，过期调用会被执行 guard 拒绝，
+`ctx.designcenter.listTools()` 会过滤它，`callTool()` 对它的调用会抛出
+`TOOL_DISABLED`。开关按需作用于已存在的 Agent，并自动覆盖新创建的 Agent。
+重新启用上游故障工具代表接受其当前行为风险，例如假成功或不返回输出。
 
 ## 开发自研工具
 
@@ -36,7 +46,17 @@ DSH Host bundle。连接仍由 DSH 的 MCP 管理器负责，官方工具名保�
 
 已完成的验收：官方工具恢复为 `mcp__designcenter__*`、连接状态正常、真实查询成功；
 自研示例工具能够经公共服务完成任务；用户 profile 的 `cordis.patch.yml` 不再包含
-Designcenter MCP 插入项。尚未验证写入、实时代码执行、审批交互与取消传播。
+Designcenter MCP 插入项；`dcopen-execute-tool` 已成功在 `model4` 中创建并回读
+一个测试圆柱（未保存）。尚未验证通用写入、审批交互与取消传播。
 
 注意：官方 `dcopen-list-namespaces` 当前会忽略 `filter` 并返回完整列表。自研工具
 需要自行限制输出，不能把这个示例当成有界查询工具。
+
+## 上游实测注意事项
+
+- 首次语义检索会触发 NXOpen API embedding 建库，本次实测需数分钟，完成前其它
+  官方工具可能超时。应等待 Designcenter 底部进度完成，而不是重启应用。
+- 建库完成后 `dcopen-semantic-search-tool` 正常；`explore-model-structure` 仍报
+  “Copilot 处于意外状态”，因此依赖它的 `read-model-data` 未验证。
+- `dcopen-run-snippet-tool` 与 `dcopen-run-journal-tool` 返回 `SUCCESS / Exit Code: 0`
+  且不显示输出，连刻意抛出异常的沙箱测试也是如此，不能视为可靠的执行成功证明。
