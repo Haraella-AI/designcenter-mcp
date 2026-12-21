@@ -1,0 +1,47 @@
+{
+  "name": "@local/designcenter-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Connects DSH to the official Designcenter MCP server and exposes ctx.designcenter for building native tools.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "mcp",
+    "designcenter",
+    "siemens"
+  ],
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./index.js"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "src",
+    "types",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "examples",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/run.mjs"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

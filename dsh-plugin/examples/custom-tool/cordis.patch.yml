@@ -1,0 +1,6 @@
+# Optional example bundle. Install the core plugin (@local/designcenter-mcp)
+# first; this row only inserts the example tool plugin.
+- insert:
+    - id: designcenter-example-tools
+      name: '@local/designcenter-example-tools'
+      config: {}

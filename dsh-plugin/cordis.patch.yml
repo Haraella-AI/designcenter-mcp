@@ -1,0 +1,12 @@
+# Designcenter MCP core bundle.
+#
+# This patch inserts the plugin, not an MCP server row. The Host plugin owns
+# the server registration through ctx.mcpManager and exposes ctx.designcenter.
+#
+# Once this bundle replaces the legacy mcp-server-designcenter row, the user's
+# profile cordis.patch.yml must not also register the same "designcenter"
+# server name.
+- insert:
+    - id: designcenter-mcp
+      name: '@local/designcenter-mcp'
+      config: {}

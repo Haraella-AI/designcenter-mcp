@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Designcenter MCP">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#102a43"/>
+  <path d="M19 22h17l9 10-9 10H19" fill="none" stroke="#42d3c4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 42V22l9 10 9-10v20" fill="none" stroke="#ffc857" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="19" cy="22" r="3.5" fill="#f7fbff"/>
+  <circle cx="19" cy="42" r="3.5" fill="#f7fbff"/>
+  <circle cx="45" cy="32" r="3.5" fill="#f7fbff"/>
+</svg>
